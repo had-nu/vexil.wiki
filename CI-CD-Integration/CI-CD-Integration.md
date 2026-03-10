@@ -1,6 +1,6 @@
 # CI/CD Integration
 
-The `cicd-secret-detector` was designed with the "Fail-Fast" pipeline in mind. The CLI evaluates everything and returns one of three universal exit codes:
+The `vexil` was designed with the "Fail-Fast" pipeline in mind. The CLI evaluates everything and returns one of three universal exit codes:
 * **0 (Success)**: The parser ran. No secret exceeding the tolerances was found.
 * **1 (Failure)**: Improper tokens, passwords or certificates were found. The CI must abort the main branch *immediately*.
 * **-1 / Others (Error)**: Filesystem runtime failure, IO permission denied.
@@ -22,14 +22,14 @@ jobs:
           fetch-depth: 0 # Full analysis
           
       - name: Install Secret Detector
-        run: go install github.com/myorg/cicd-secret-detector/cmd/cicd-secret-detector@latest
+        run: go install github.com/myorg/vexil/cmd/vexil@latest
       
       - name: Scan Diff for Hardcoded Secrets
-        run: cicd-secret-detector scan ./
+        run: vexil scan ./
         
       - name: Parse to JSON downstream (Optional)
         if: failure()
-        run: cicd-secret-detector scan ./ --output json > report.json
+        run: vexil scan ./ --output json > report.json
 ```
 
 If you need to forward the report to a metrics aggregator or SIEM (like DefectDojo or Splunk), the `--output json` flag emits a traceable payload.

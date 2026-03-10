@@ -4,7 +4,7 @@ A custom *vertical slice architecture* was adopted for CLI tools in Go, focused 
 
 ```text
 cmd/
-└── cicd-secret-detector/
+└── vexil/
     └── main.go           # Global CLI: flag parser, pipeline builder and exit codes (-1, 0, 1)
 internal/
 ├── scanner/              # File system abstraction: reading concurrency, vendor/ restriction, max bytes

@@ -11,8 +11,8 @@ To add a new pattern, you must fill in the clauses of the `types.Pattern` packag
 ```go
 import (
     "regexp"
-    "github.com/myorg/cicd-secret-detector/internal/types"
-    "github.com/myorg/cicd-secret-detector/internal/detector"
+    "github.com/myorg/vexil/internal/types"
+    "github.com/myorg/vexil/internal/detector"
 )
 
 func buildStripePattern() types.Pattern {
