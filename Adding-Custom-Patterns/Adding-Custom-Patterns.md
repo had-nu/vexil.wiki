@@ -1,12 +1,12 @@
 # Adding Custom Patterns
 
-Nem todas as credenciais do mundo estão na library standard do scanner. Se sua empresa utiliza uma API proprietária cujo token começa com `MYCORP_`, é preciso ensinar à ferramenta.
+Not all credentials in the world are in the scanner's standard library. If your company uses a proprietary API whose token starts with `MYCORP_`, you need to teach the tool.
 
-### Passo 1: Definir a Regra no struct
+### Step 1: Define the Rule in the structure
 
-Para adicionar um novo padrão, deve-se preencher as cláusulas do pacote `types.Pattern`. Ele determina os comportamentos da Regex principal, a extração, o índice de entropia e como mascarar a string quando for reportar.
+To add a new pattern, you must fill in the clauses of the `types.Pattern` package. It determines the behaviours of the main Regex, the extraction, the entropy index, and how to mask the string when reporting.
 
-### Exemplo Completo do Stripe API Key
+### Complete Example of Stripe API Key
 
 ```go
 import (
@@ -18,17 +18,17 @@ import (
 func buildStripePattern() types.Pattern {
     return types.Pattern{
         Name: "Stripe Secret Key",
-        // Context Regex: captura a linha onde ele ocorre.
+        // Context Regex: captures the line where it occurs.
         Regex: regexp.MustCompile(`(?i)(stripe_secret_key|stripe_api_key).*?=.*?['"](sk_live_[a-zA-Z0-9]+)['"]`),
         
-        // Exige um threshold matematico pra varrer lixos como 'sk_live_123'
+        // Requires a mathematical threshold to sweep away rubbish like 'sk_live_123'
         RequiresEntropy: true,
         MinEntropy:      3.5,
         
-        // Como o regex tem um Submatch (o grupo "(sk_live_...)"), dizemos à engine para rodar a entropia APENAS nessa fatia
+        // Because the regex has a Submatch (the group "(sk_live_...)"), we tell the engine to run the entropy ONLY on that slice
         ValueRegex: nil,
         
-        // Redator de segurança que vai printar no console limpo para o desenvolvedor ver, ex: sk_live_**************
+        // Security redactor that will print cleanly in the console for the developer to see, e.g.: sk_live_**************
         Redact: func(match string) string {
             if len(match) > 12 {
                 return match[:12] + "**************"
@@ -39,4 +39,4 @@ func buildStripePattern() types.Pattern {
 }
 ```
 
-Após definir os padrões, repasse-os ou faça um PR para a default list.
+After defining the patterns, pass them on or make a PR to the default list.

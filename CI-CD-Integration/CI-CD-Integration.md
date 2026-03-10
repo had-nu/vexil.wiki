@@ -1,13 +1,13 @@
 # CI/CD Integration
 
-O `cicd-secret-detector` foi desenhado com o pipeline "Fail-Fast" em mente. A CLI avalia tudo e devolve um de três exit codes universais:
-* **0 (Success)**: O parser rodou. Nenhum segredo que exceda as tolerâncias foi encontrado.
-* **1 (Failure)**: Foram encontrados tokens, senhas ou certificados indevidos. O CI deve abortar a main branch *imediatamente*.
-* **-1 / Outros (Error)**: Falha de runtime no filesystem, IO permission denied.
+The `cicd-secret-detector` was designed with the "Fail-Fast" pipeline in mind. The CLI evaluates everything and returns one of three universal exit codes:
+* **0 (Success)**: The parser ran. No secret exceeding the tolerances was found.
+* **1 (Failure)**: Improper tokens, passwords or certificates were found. The CI must abort the main branch *immediately*.
+* **-1 / Others (Error)**: Filesystem runtime failure, IO permission denied.
 
-### Exemplo de Workflow em GitHub Actions
+### GitHub Actions Workflow Example
 
-Para bloquear um merge se segredos forem detectados, adicione este step antes do lint e do build:
+To block a merge if secrets are detected, add this step before lint and build:
 
 ```yaml
 name: Security Scan PR
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v3
         with:
-          fetch-depth: 0 # Análise completa
+          fetch-depth: 0 # Full analysis
           
       - name: Install Secret Detector
         run: go install github.com/myorg/cicd-secret-detector/cmd/cicd-secret-detector@latest
@@ -32,4 +32,4 @@ jobs:
         run: cicd-secret-detector scan ./ --output json > report.json
 ```
 
-Se precisar encaminhar o reporte para um agregador de métricas ou SIEM (como DefectDojo ou splunk), a flag `--output json` emite um payload rastreável.
+If you need to forward the report to a metrics aggregator or SIEM (like DefectDojo or Splunk), the `--output json` flag emits a traceable payload.

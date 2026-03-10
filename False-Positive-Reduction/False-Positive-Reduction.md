@@ -1,39 +1,39 @@
 # False Positive Reduction
 
-A redução de falsos positivos é baseada na *Entropia de Shannon*, que mede a aleatoriedade e densidade de informação de uma string. Strings base64 geradas criptograficamente têm alta entropia (são imprevisíveis), enquanto palavras do dicionário e strings sequenciais têm baixa entropia.
+The reduction of false positives is based on *Shannon Entropy*, which measures the randomness and information density of a string. Cryptographically generated base64 strings have high entropy (they are unpredictable), whereas dictionary words and sequential strings have low entropy.
 
-### A Fórmula de Shannon
+### The Shannon Formula
 
-A entropia $H$ de uma string $S$ é calculada iterando sobre a frequência $p_i$ de cada caractere único presente na string:
+The entropy $H$ of a string $S$ is calculated by iterating over the frequency $p_i$ of each unique character present in the string:
 
 $$H(S) = -\sum_{i} (p_i \cdot \log_2 p_i)$$
 
-### Por que 3.5 é o Threshold?
+### Why is 3.5 the Threshold?
 
-Em testes empíricos com dezenas de repositórios, foi possível observar que:
-* Strings como `minha-senha-secreta` giram em torno de `2.5` - `3.2`.
-* Hashes reais e tokens Base64 seguros geralmente marcam de `4.2` para cima.
-* O valor de `3.5` atua como o *limiar térmico perfeito*: ele tolera pequenos hashes de banco de dados ou UUIDs v4 de desenvolvimento, mas barra rigorosamente strings humanas hardcoded e tokens de setup local.
+In empirical tests with dozens of repositories, it was possible to observe that:
+* Strings like `my-secret-password` hover around `2.5` - `3.2`.
+* Real hashes and secure Base64 tokens generally score from `4.2` upwards.
+* The value of `3.5` acts as the *perfect thermal threshold*: it tolerates short database hashes or development v4 UUIDs, but rigorously blocks hardcoded human strings and local setup tokens.
 
-### Casos Extremos e Limitações
+### Edge Cases and Limitations
 
-Se a ferramenta ler uma string arbitrária pequena com muitos caracteres únicos que, por coincidência, passe de 3.5, ela emitirá um falso positivo. No entanto, é exigido que a string passe no filtro do `Context Regex` em conjunto com a entropia.
+If the tool reads a short arbitrary string with many unique characters that, by coincidence, exceeds 3.5, it will emit a false positive. However, it is required that the string passes the `Context Regex` filter in conjunction with the entropy.
 
-### Como testar no Go
+### How to test in Go
 
-É possível testar a entropia de uma flag customizada importando o motor da nossa CLI internamente:
+You can test the entropy of a custom flag by importing our CLI engine internally:
 
 ```go
 package main
 
 import (
     "fmt"
-    "github.com/myorg/cicd-secret-detector/internal/detector"
+    "github.com/myorg/vexil/internal/detector"
 )
 
 func main() {
     val := "AKIAIOSFODNN7EXAMPLE"
     entropy := detector.ShannonEntropy(val)
-    fmt.Printf("A entropia do valor é: %.2f\n", entropy)
+    fmt.Printf("The entropy of the value is: %.2f\n", entropy)
 }
 ```

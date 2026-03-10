@@ -1,13 +1,13 @@
 # Contributing
 
-Este projeto é open source e qualquer contribuição é bem-vinda.
+This project is open source and any contribution is welcome.
 
-### Como Submeter PRs
+### How to Submit PRs
 
-1. Faça o Fork e clone o repositório.
-2. Atualize sempre para a latest stable de Go (1.21+).
-3. **Novo Padrão:** Adicione as cases no `defaults.go`. *Impreterivelmente* adicione um mock no test array `TestFalsePositives` de algo que se parece com seu token, mas é dummy, atestando que a sua Regex/Entropia funciona bem.
-4. Rode `go test ./...` e garanta que o Code Coverage não caia (nosso CI não aprovará).
-5. O padrão de commits deve acompanhar o estilo "boring architecture". Use descrições concisas e diretas em inglês sobre o _porquê_ das mudanças.
+1. Fork and clone the repository.
+2. Always update to the latest stable Go (1.21+).
+3. **New Pattern:** Add the cases in `defaults.go`. *Unfailingly* add a mock in the `TestFalsePositives` test array of something that looks like your token, but is dummy, attesting that your Regex/Entropy works well.
+4. Run `go test ./...` and ensure the Code Coverage does not drop (our CI will not approve).
+5. The commit pattern must accompany the "boring architecture" style. Use concise and direct descriptions in English about *why* the changes were made.
 
-Convidamos a participar de discussões arquiteturais contínuas que por ventura forem abertas nas Issues. Recomendamos olhar a tag `good first issue` para entender a sintaxe da codebase.
+We invite you to participate in continuous architectural discussions that may be opened in the Issues. We recommend looking at the `good first issue` tag to understand the syntax of the codebase.

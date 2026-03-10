@@ -1,28 +1,28 @@
 # How It Works
 
-Detectar segredos é, fundamentalmente, um problema de sinal-ruído. Se a ferramenta reportar qualquer string aleatória, os desenvolvedores vão simplesmente ignorá-la ou desativá-la. Foi possível resolver isso com uma *abordagem dupla*: Regex Contextual + Filtro de Entropia.
+Detecting secrets is, fundamentally, a signal-to-noise problem. If the tool reports any random string, developers will simply ignore it or disable it. It was possible to resolve this with a *dual approach*: Contextual Regex + Entropy Filter.
 
-1. **Contextual Regex**: Não foram procuradas apenas strings aleatórias. Foram procurados contextos de atribuição conhecidos, como `AWS_SECRET_ACCESS_KEY = "..."`.
-2. **Value Regex**: Para formatos conhecidos e determinísticos (como chaves RSA ou tokens Github), foi mapeada a estrutura exata.
-3. **Shannon Entropy**: Para segredos genéricos (senhas e tokens base64 arbitrários), foi isolado o valor e exigida uma densidade criptográfica alta.
+1. **Contextual Regex**: We didn't just look for random strings. We looked for known assignment contexts, such as `AWS_SECRET_ACCESS_KEY = "..."`.
+2. **Value Regex**: For known and deterministic formats (like RSA keys or Github tokens), the exact structure was mapped.
+3. **Shannon Entropy**: For generic secrets (passwords and arbitrary base64 tokens), the value was isolated and a high cryptographic density was required.
 
-### O Isolamento com `valueRegex`
+### Isolation with `valueRegex`
 
-Por que não medir a entropia da linha inteira do código? Porque declarações longas como `const aws_secret_access_key_development_env = "abc"` têm sua entropia artificialmente inflada pelo texto da sintaxe. Foi usado o pattern match principal apenas para contexto, e foi aplicado um `valueRegex` secundário para extrair *somente* o núcleo do segredo. A utilidade computacional da entropia recai exclusivamente nesse trecho isolado.
+Why not measure the entropy of the entire line of code? Because long declarations like `const aws_secret_access_key_development_env = "abc"` have their entropy artificially inflated by the syntax text. The primary pattern match was used only for context, and a secondary `valueRegex` was applied to extract *only* the core of the secret. The computational utility of the entropy falls exclusively on this isolated snippet.
 
-### Exemplos de Entropia
+### Entropy Examples
 
-| String Isolada | Entropia | Flagged (Threshold 3.5)? | Motivo |
+| Isolated String | Entropy | Flagged (Threshold 3.5)? | Reason |
 |----------------|----------|--------------------------|--------|
-| `password123` | ~2.5 | Não | Muito previsível, alta repetição de padrões. |
-| `a1b2c3d4e5f6` | ~2.6 | Não | Strings hex têm um teto de entropia máxima de 4.0; esta em específico é curta e com baixa variância. |
-| `AKIAIOSFODNN7EXAMPLE` | ~3.8 | Sim | Entropia suficiente + formatação idêntica a uma chave de acesso estática da AWS. |
-| `p1_xZ39#kQ!Lc9mB@` | ~4.7 | Sim | Alta entropia, clássico comportamento de texto ciphertext gerado criptograficamente. |
+| `password123` | ~2.5 | No | Too predictable, high pattern repetition. |
+| `a1b2c3d4e5f6` | ~2.6 | No | Hex strings have a maximum entropy ceiling of 4.0; this specific one is short and has low variance. |
+| `AKIAIOSFODNN7EXAMPLE` | ~3.8 | Yes | Sufficient entropy + identical formatting to a static AWS access key. |
+| `p1_xZ39#kQ!Lc9mB@` | ~4.7 | Yes | High entropy, classic ciphertext behaviour generated cryptographically. |
 
-### A Armadilha do Alfabeto Sequencial
+### The Sequential Alphabet Trap
 
-Strings para mock de configuração como `abcdefghijklmnopqrstuvwxyz` possuem alta entropia (geralmente >4.5) devido ao fato absurdo de que há zero caracteres repetidos. Evidentemente, elas não são segredos de ambiente. A engine aborda isso ignorando alvos puramente sequenciais.
+Configuration mock strings like `abcdefghijklmnopqrstuvwxyz` have high entropy (usually >4.5) due to the absurd fact that there are zero repeated characters. Obviously, they are not environment secrets. The engine addresses this by ignoring purely sequential targets.
 
-### Quando Bypassar a Entropia
+### When to Bypass Entropy
 
-Determinados padrões ignoram completamente o filtro matemático. Por exemplo, `-----BEGIN RSA PRIVATE KEY-----` é um formato denso e fixo. Quando avistamos isso, sabemos exatamente do que se trata; perder tempo checando entropia e arriscar falsos negativos seria um erro de design.
+Certain patterns completely ignore the mathematical filter. For example, `-----BEGIN RSA PRIVATE KEY-----` is a dense and fixed format. When we spot this, we know exactly what it is; wasting time checking entropy and risking false negatives would be a design flaw.
