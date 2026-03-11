@@ -10,6 +10,13 @@ The injectable patterns in the tool. Only mature rules with a minuscule false-po
 | Generic Secret | `(?i)(password\|secret\|key).*?=.*?['"](.*?)['"]` | Yes | Massive false-positive factor. Entropy must compellingly be above 3.5. |
 | RSA Private Key| `-----BEGIN RSA PRIVATE KEY-----` | No | The header by itself is an assertive and conclusive statement. |
 
-### Pattern Injection via Custom Lib
+| HashiCorp Vault | `\b(hvs\.|hvb\.)[A-Za-z0-9_\-]{20,}` | No | Prediction based on stable Vault formatting. |
+| JWT | `eyJ[A-Za-z0-9_\-]{10,}\...` | No | Match on the three-part Base64 structure of tokens. |
 
-In customized on-premise architectures, the user can add internal *compliance patterns* without forking the original repository. Simply initialize the detection engine by passing a customised slice through `detector.New([]types.Pattern{...})` containing your business rules.
+### Extended Infrastructure Coverage (v3.0.0)
+Vexil v3.0 expands coverage to modern devstack files:
+- **Jupyter Notebooks (`*.ipynb`)**: Inspects JSON cell outputs for leaked credentials.
+- **Terraform / IaC**: Detection in `.tf`, `.tfvars`, and HCL files.
+- **Gradle/Maven**: Patterns for repository server and signing credentials.
+- **Ansible**: Identification of secrets in playbooks and host files.
+- **CI Workflows**: Enhanced detection for GitHub Actions and CircleCI `env:` blocks.

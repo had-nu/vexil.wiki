@@ -23,6 +23,8 @@ Why not measure the entropy of the entire line of code? Because long declaration
 
 Configuration mock strings like `abcdefghijklmnopqrstuvwxyz` have high entropy (usually >4.5) due to the absurd fact that there are zero repeated characters. Obviously, they are not environment secrets. The engine addresses this by ignoring purely sequential targets.
 
-### When to Bypass Entropy
+### Temporal Risk with Git-Aware Scan (v3.0.0)
+Secrets are often deleted in the latest commit but still exist in history. By streaming `git log -p`, Vexil identifies these findings and tags them with `git:commit/<sha>:<path>`.
 
-Certain patterns completely ignore the mathematical filter. For example, `-----BEGIN RSA PRIVATE KEY-----` is a dense and fixed format. When we spot this, we know exactly what it is; wasting time checking entropy and risking false negatives would be a design flaw.
+### Detecting Credential Reuse
+The same password reused in multiple configuration files represents a systemic rotation policy violation. Vexil v3.0 detects this by hashing the secret value and cross-referencing findings. If `credential_reuse_detected` is `true` in the JSON report, it signals that the security surface is shared across multiple domains.

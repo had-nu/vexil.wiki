@@ -13,13 +13,19 @@ internal/
 └── types/                # Passive domain contract: isolated structures for cross-import
 ```
 
-### Component Flow
+### v3.0.0 Multidimensional Risk Architecture
 
-1. **`main`**: Reads environment definitions and passes them to the initialisation interface.
-2. **`scanner`**: Crawls the entire workspace distributing the global work via Goroutines to partial atomic buffers, discarding raw binaries.
-3. **`detector`**: Analyses line by line, instantiating the Patterns. If `context` matches, it extracts the `value`, checks entropy. Reaching the *trigger-level*, it dispatches a fleshed-out `Finding` model.
-4. **`reporter`**: Drains the entire stream of Findings from the project, composing readable reports or JSON-structs for upstream downstream CI.
+The v3.0 release evolves the engine to a multidimensional model:
+- **`internal/classifier`**: Implements **Spatial Exposure**. It classifies file paths (e.g., `infra_config`, `test_fixture`) to provide context-aware risk levels.
+- **`internal/gitscanner`**: Adds **Temporal Exposure**. Streams git history to detect deleted secrets and previous leaks.
+- **ValueHash (internal/detector)**: Adds **Lateral Exposure**. Truncated SHA256 hashes allow detecting credential reuse across files without leaking the secret.
 
-### The `types` Contract
-
-Following native Go conventions, shared models (such as `Pattern` and `Finding`) were isolated in `internal/types`. This creates the foundation that `detector` and `reporter` can share instances without triggering the dangerous scenario of refactoring loops by *circular imports*.
+```text
+internal/
+├── classifier/           # NEW: File path risk classification
+├── gitscanner/           # NEW: Git history streaming engine
+├── scanner/              # File system abstraction
+├── detector/             # Core path: regex, shannon math, ValueHash
+├── reporter/             # Output gateway: JSON v3.0, SARIF, Text
+└── types/                # Passive domain contract
+```
