@@ -7,9 +7,10 @@ cmd/
 └── vexil/
     └── main.go           # Global CLI: flag parser, pipeline builder and exit codes (-1, 0, 1)
 internal/
-├── scanner/              # File system abstraction: reading concurrency, vendor/ restriction, max bytes
+├── scanner/              # File system abstraction: reading concurrency and bounded reads (10MB)
+├── compliance/           # NEW: Mapping findings to ISO27001, NIS2, DORA
 ├── detector/             # Core path: regex eval, shannon math filter and redactor manipulation
-├── reporter/             # Output gateway: converts final listings to plaintext, github actions warning or JSON
+├── reporter/             # Output gateway: converts final listings to plaintext, SARIF or JSON
 └── types/                # Passive domain contract: isolated structures for cross-import
 ```
 
@@ -24,8 +25,9 @@ The v3.0 release evolves the engine to a multidimensional model:
 internal/
 ├── classifier/           # NEW: File path risk classification
 ├── gitscanner/           # NEW: Git history streaming engine
+├── compliance/           # NEW: Compliance enrichment layer (v2.6.0)
 ├── scanner/              # File system abstraction
 ├── detector/             # Core path: regex, shannon math, ValueHash
-├── reporter/             # Output gateway: JSON v3.0, SARIF, Text
+├── reporter/             # Output gateway: JSON, SARIF, Text
 └── types/                # Passive domain contract
 ```

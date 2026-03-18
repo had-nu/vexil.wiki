@@ -28,3 +28,8 @@ Secrets are often deleted in the latest commit but still exist in history. By st
 
 ### Detecting Credential Reuse
 The same password reused in multiple configuration files represents a systemic rotation policy violation. Vexil v3.0 detects this by hashing the secret value and cross-referencing findings. If `credential_reuse_detected` is `true` in the JSON report, it signals that the security surface is shared across multiple domains.
+
+### Air-Gap Guard: Bounded Scanning (v2.5.1)
+To ensure operational integrity in air-gapped environments, Vexil implements two critical safety bounds:
+1. **Memory Bound**: Files larger than **10 MiB** are truncated. Findings from the first 10MB are reported, and a `TruncationError` is logged.
+2. **Symlink Guard**: Symlinks are skipped unconditionally to prevent cyclic I/O and potential Denial-of-Service attacks.

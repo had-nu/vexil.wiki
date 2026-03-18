@@ -1,9 +1,10 @@
 # CI/CD Integration
 
-The `vexil` was designed with the "Fail-Fast" pipeline in mind. The CLI evaluates everything and returns one of three universal exit codes:
-* **0 (Success)**: The parser ran. No secret exceeding the tolerances was found.
-* **1 (Failure)**: Improper tokens, passwords or certificates were found. The CI must abort the main branch *immediately*.
-* **-1 / Others (Error)**: Filesystem runtime failure, IO permission denied.
+The `vexil` was designed with the "Fail-Fast" pipeline in mind. The CLI evaluates everything and returns one of four universal exit codes:
+* **0 (Clean)**: Scan completed. No secrets were found.
+* **1 (Warn)**: Findings exist, but they are below the `--block-at` threshold.
+* **2 (Block)**: Findings were detected that meet or exceed the `--block-at` threshold.
+* **3 (Error)**: Tool error, filesystem failure, or IO permission denied.
 
 ### GitHub Actions Workflow Example
 
@@ -25,11 +26,11 @@ jobs:
         run: go install github.com/myorg/vexil/cmd/vexil@latest
       
       - name: Scan Diff for Hardcoded Secrets
-        run: vexil scan ./
+        run: vexil --block-at High
         
       - name: Parse to JSON downstream (Optional)
         if: failure()
-        run: vexil scan ./ --output json > report.json
+        run: vexil -format json > report.json
 ```
 
 If you need to forward the report to a metrics aggregator or SIEM (like DefectDojo or Splunk), the `--output json` flag emits a traceable payload.
