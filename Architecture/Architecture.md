@@ -1,33 +1,26 @@
 # Architecture
 
-A custom *vertical slice architecture* was adopted for CLI tools in Go, focused on the engine's standard library and firmly separating specialisations by packages.
+Vexil uses a custom *vertical slice architecture* in Go, strictly separating concerns while maintaining zero external dependencies—a hard requirement for air-gapped operational integrity.
 
 ```text
 cmd/
 └── vexil/
-    └── main.go           # Global CLI: flag parser, pipeline builder and exit codes (-1, 0, 1)
+    └── main.go           # CLI logic: flag parsing, pipeline orchestration, exit code discipline
 internal/
-├── scanner/              # File system abstraction: reading concurrency and bounded reads (10MB)
-├── compliance/           # NEW: Mapping findings to ISO27001, NIS2, DORA
-├── detector/             # Core path: regex eval, shannon math filter and redactor manipulation
-├── reporter/             # Output gateway: converts final listings to plaintext, SARIF or JSON
-└── types/                # Passive domain contract: isolated structures for cross-import
+├── classifier/           # Spatial Exposure: path-based risk classification
+├── compliance/           # Compliance Mapping: ISO27001, NIS2, DORA (v2.6.0)
+├── detector/             # Detection Core: dual-class engine (token/credential), entropy, value hashing
+├── gitscanner/           # Temporal Exposure: git history streaming
+├── scanner/              # I/O System: bounded concurrent file walking
+├── reporter/             # Output System: JSON, SARIF, Text
+└── types/                # Domain Logic: shared contracts
 ```
 
-### v3.0.0 Multidimensional Risk Architecture
+### v3.0.0 Exposure Model
 
-The v3.0 release evolves the engine to a multidimensional model:
-- **`internal/classifier`**: Implements **Spatial Exposure**. It classifies file paths (e.g., `infra_config`, `test_fixture`) to provide context-aware risk levels.
-- **`internal/gitscanner`**: Adds **Temporal Exposure**. Streams git history to detect deleted secrets and previous leaks.
-- **ValueHash (internal/detector)**: Adds **Lateral Exposure**. Truncated SHA256 hashes allow detecting credential reuse across files without leaking the secret.
+The architecture is built around three dimensions of exposure:
+- **Spatial Exposure (`internal/classifier`)**: Understands *where* a finding is (e.g., `infra_config` vs. `test_fixture`) and scales risk accordingly.
+- **Temporal Exposure (`internal/gitscanner`)**: Understands *when* a secret was introduced or deleted by streaming the git history.
+- **Lateral Exposure (`internal/detector`)**: Uses `ValueHash` (truncated SHA256) to identify credential reuse across the codebase without leaking the secret value itself.
 
-```text
-internal/
-├── classifier/           # NEW: File path risk classification
-├── gitscanner/           # NEW: Git history streaming engine
-├── compliance/           # NEW: Compliance enrichment layer (v2.6.0)
-├── scanner/              # File system abstraction
-├── detector/             # Core path: regex, shannon math, ValueHash
-├── reporter/             # Output gateway: JSON, SARIF, Text
-└── types/                # Passive domain contract
-```
+This multidimensional approach allows Vexil to generate high-confidence compliance evidence without ever leaving the local environment or making a network call.

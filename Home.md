@@ -1,6 +1,8 @@
 # Home
 
-`Vexil` is a static analysis tool designed to intercept hardcoded credentials in CI/CD pipelines before they reach production. It combines a dual engine — regular expressions with Shannon entropy validation — with a **Compliance Enrichment Layer** (v2.6.0) that maps findings to ISO27001, NIS2, and DORA controls.
+`Vexil` is a specialized static secret scanner designed to catch hardcoded credentials in CI/CD pipelines before they reach production. It focuses on preventing accidental developer error in regulated, air-gapped, or network-restricted environments where external verification is not an option.
+
+Vexil combines a dual-class detection engine (Tokens vs. Credentials) with a mathematical Shannon entropy gate and an offline Compliance Enrichment Layer (v2.6.0).
 
 Wiki Pages:
 - [How It Works](How-It-Works)

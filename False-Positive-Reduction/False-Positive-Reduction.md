@@ -11,9 +11,10 @@ $$H(S) = -\sum_{i} (p_i \cdot \log_2 p_i)$$
 ### Why is 3.5 the Threshold?
 
 In empirical tests with dozens of repositories, it was possible to observe that:
-* Strings like `my-secret-password` hover around `2.5` - `3.2`.
-* Real hashes and secure Base64 tokens generally score from `4.2` upwards.
-* The value of `3.5` acts as the *perfect thermal threshold*: it tolerates short database hashes or development v4 UUIDs, but rigorously blocks hardcoded human strings and local setup tokens.
+* The value of `3.5` acts as a highly effective threshold for **token-class** secrets (Base64 hashes, UUIDs, AWS keys).
+* **Important**: Entropy is *not* applied to **credential-class** secrets (like infra passwords), as human-defined secrets naturally have lower entropy.
+
+By restricting entropy analysis to CSPRNG-generated tokens, Vexil avoids the common pitfall of "structural false negatives" for simple passwords while maintaining a near-zero false positive rate for API tokens.
 
 ### Edge Cases and Limitations
 
