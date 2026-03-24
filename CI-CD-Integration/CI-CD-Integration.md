@@ -33,4 +33,17 @@ jobs:
         run: vexil -format json > report.json
 ```
 
-If you need to forward the report to a metrics aggregator or SIEM (like DefectDojo or Splunk), the `--output json` flag emits a traceable payload.
+### SIEM Aggregation (Splunk/Elastic/DefectDojo)
+
+For high-fidelity ingestion by SIEM systems, the `--format sarif` flag is recommended. Vexil emits a "SIEM-ready" SARIF v2.1.0 payload that includes:
+
+*   **Deduplication Fingerprints**: `partialFingerprints` populate `secretHash/v1` and `locationHash/v1` for reliable unique identification across scans.
+*   **Structured Rule IDs**: Hierarchical IDs like `vexil.key.aws-access-key.high` for automated correlation.
+*   **Risk Metadata**: Full enrichment (blast radius, compliance controls, remediation steps) embedded in the SARIF `properties` bag.
+
+```bash
+# Generate SIEM-ready report
+vexil -format sarif > scan_report.sarif
+```
+
+If you prefer a flat structure, the `--format json` flag remains available for legacy pipelines.
